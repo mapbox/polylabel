@@ -36,3 +36,15 @@ test('works on degenerate polygons', () => {
         distance: 0
     }));
 });
+
+test('returns a boundary point at coarse precision', () => {
+    const ring = [[1, 0], [2, 1], [1, 2], [0, 1]];
+    for (const precision of [2, 3]) {
+        const p = polylabel([ring], precision);
+        assert.ok(ring.some(([x, y]) => x === p[0] && y === p[1]));
+        assert.equal(p.distance, 0);
+    }
+
+    const box = [[[2, 2], [0, 2], [0, 0], [2, 0]]];
+    assert.deepEqual(polylabel(box, 2), Object.assign([0, 0], {distance: 0}));
+});

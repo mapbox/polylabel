@@ -7,12 +7,16 @@ const K = 32;
 export default function polylabel(polygon, precision = 1.0, debug = false) {
     // find the bounding box of the outer ring
     let minX = Infinity;
+    let leftmostY = Infinity;
     let minY = Infinity;
     let maxX = -Infinity;
     let maxY = -Infinity;
 
     for (const [x, y] of polygon[0]) {
-        if (x < minX) minX = x;
+        if (x < minX || (x === minX && y < leftmostY)) {
+            minX = x;
+            leftmostY = y;
+        }
         if (y < minY) minY = y;
         if (x > maxX) maxX = x;
         if (y > maxY) maxY = y;
@@ -23,7 +27,8 @@ export default function polylabel(polygon, precision = 1.0, debug = false) {
     const cellSize = Math.max(precision, Math.min(width, height));
 
     if (cellSize === precision) {
-        const result = [minX, minY];
+        // The bounding-box corner may be outside the polygon. Use a vertex on its left edge.
+        const result = [minX, leftmostY];
         result.distance = 0;
         return result;
     }
