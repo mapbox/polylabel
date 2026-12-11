@@ -247,18 +247,20 @@ function getCentroidCell(coords, ringEnds, blocks) {
     let x = 0;
     let y = 0;
     const end = ringEnds[0];
+    const originX = coords[0];
+    const originY = coords[1];
 
     for (let i = 0, j = end - 2; i < end; j = i, i += 2) {
-        const ax = coords[i];
-        const ay = coords[i + 1];
-        const bx = coords[j];
-        const by = coords[j + 1];
+        const ax = coords[i] - originX;
+        const ay = coords[i + 1] - originY;
+        const bx = coords[j] - originX;
+        const by = coords[j + 1] - originY;
         const f = ax * by - bx * ay;
         x += (ax + bx) * f;
         y += (ay + by) * f;
         area += f * 3;
     }
-    const centroid = new Cell(x / area, y / area, 0, coords, ringEnds, blocks, -Infinity, null);
+    const centroid = new Cell(originX + x / area, originY + y / area, 0, coords, ringEnds, blocks, -Infinity, null);
     if (area === 0 || centroid.d < 0) return new Cell(coords[0], coords[1], 0, coords, ringEnds, blocks, -Infinity, null);
     return centroid;
 }
