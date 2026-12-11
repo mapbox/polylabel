@@ -48,3 +48,14 @@ test('returns a boundary point at coarse precision', () => {
     const box = [[[2, 2], [0, 2], [0, 0], [2, 0]]];
     assert.deepEqual(polylabel(box, 2), Object.assign([0, 0], {distance: 0}));
 });
+
+test('keeps the centroid seed accurate for polygons far from the origin', () => {
+    const ring = [[0, 0], [4, 0], [0, 2], [0, 0]];
+    const offset = 1e9;
+    const local = polylabel([ring], 1);
+    const translated = polylabel([ring.map(([x, y]) => [x + offset, y + offset])], 1);
+
+    assert.ok(Math.abs(translated[0] - offset - local[0]) < 1e-6);
+    assert.ok(Math.abs(translated[1] - offset - local[1]) < 1e-6);
+    assert.ok(Math.abs(translated.distance - local.distance) < 1e-6);
+});
